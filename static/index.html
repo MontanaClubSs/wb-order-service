@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>WB Orders Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex-grow: 1;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #cb11ab;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #a80e8f;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            min-height: 200px;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Поиск заказа Wildberries (L0)</h1>
+    <div class="search-box">
+        <input type="text" id="orderId" placeholder="Введите order_uid (например, b563feb7b2b84b6test)">
+        <button onclick="searchOrder()">Найти</button>
+    </div>
+    <h3>Результат:</h3>
+    <pre id="result">Здесь появятся данные...</pre>
+
+    <script>
+        async function searchOrder() {
+            const id = document.getElementById('orderId').value;
+            const resultBlock = document.getElementById('result');
+
+            if (!id) {
+                resultBlock.textContent = "Введите ID заказа!";
+                return;
+            }
+
+            resultBlock.textContent = "Загрузка...";
+            try {
+                const response = await fetch(`/order/${id}`);
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(response.status === 404 ? "Заказ не найден" : errText);
+                }
+                const data = await response.json();
+                resultBlock.textContent = JSON.stringify(data, null, 2);
+                resultBlock.style.color = "black";
+            } catch (e) {
+                resultBlock.textContent = "Ошибка: " + e.message;
+                resultBlock.style.color = "red";
+            }
+        }
+    </script>
+</body>
+
+</html>
